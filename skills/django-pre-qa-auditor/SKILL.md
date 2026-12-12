@@ -36,12 +36,16 @@ Run in an isolated environment (`DEBUG` unset):
 3. `pytest`
 4. `pip-audit`
 
-## Output Format
+## Output & Certificate Generation
 
 Group findings by severity:
 - **HIGH:** Auth/DEBUG bypasses, IDOR, auto-enrollment, unsafe parsing (`ast.literal_eval`/`eval`/`pickle`), missing `on_commit` on critical writes, settings crashes, failing checks/tests, vulnerable dependencies.
 - **MEDIUM:** Fixed slicing instead of pagination, repeated `.count()` queries, N+1 queries, uncached heavy I/O, leaked infra metadata.
 - **LOW:** Minor maintainability gaps, dev-only deploy warnings.
 
-If zero `HIGH` or `MEDIUM` issues remain and all checks pass, conclude with:
-`PRE-QA AUDIT: PASS`
+If zero `HIGH` or `MEDIUM` issues remain and all Clean as You Code gates pass:
+1. Conclude with `PRE-QA AUDIT: PASS`.
+2. Fill out the certificate template at `../../CERTIFICATION_TEMPLATE.md` (`~/agent-standards/CERTIFICATION_TEMPLATE.md`) using observed repo name, branch, `git rev-parse HEAD` SHA, UTC date, and exact command/test results, stamping `CERTIFIED: PASS`.
+3. Write the completed certificate to `QA_CERTIFICATE.md` (when requested for handoff) or print the filled certificate block directly in the QA handoff summary.
+
+If any `HIGH` or `MEDIUM` issue remains or any gate fails, mark the certificate block `REJECTED: FAIL` and list every blocking finding.
