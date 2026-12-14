@@ -38,3 +38,10 @@ Before QA handoff, every change must pass in an isolated environment (without re
 2. `python manage.py check --deploy --fail-level WARNING` (with any dev-only warnings explicitly accounted for)
 3. `pytest` (full suite passing)
 4. `pip-audit` (zero known vulnerabilities in locked production dependencies)
+
+## 5. Standard Project Structure & Architecture Blueprint
+
+- **Repository Layout:** Always organize backend/full-stack projects cleanly into `config/settings/{__init__.py (empty), base.py, dev.py, prod.py, test.py}`, `apps/<domain>/{models.py, policy.py, api/, ui/, services/, tasks/, tests/}`, `frontend/` (if SPA), `templates/components/`, `requirements/{base.in, dev.in, requirements.lock}`, `deploy/{docker/, nginx/, systemd/}`, `scripts/`, and `docs/{architecture/, runbooks/, qa/}`. Never mix Docker/Nginx/deployment configs, docs, or ad-hoc scripts into the repository root or `apps/`.
+- **Thin Views, Shared Services (API/UI Parity):** Keep `api/views.py` and `ui/views.py` thin; place all business logic, state transitions, audit logging, and authorization guards in `services/` and `policy.py` so API and UI never diverge.
+- **Explicit Settings Entrypoints:** Keep `config/settings/__init__.py` completely empty; set explicit `DJANGO_SETTINGS_MODULE` (`dev`, `prod`, or `test`) in `manage.py`, `wsgi.py`, `asgi.py`, `celery.py`, `pytest.ini`, CI, and Docker Compose files.
+- **New Feature Checklist:** Every new feature or bug fix must include negative/security regression tests in `apps/<domain>/tests/` and pass `ruff check .`, `makemigrations --check --dry-run`, `env -u DEBUG -u DJANGO_SETTINGS_MODULE python manage.py check --settings=config.settings.dev`, and isolated `pytest`.
