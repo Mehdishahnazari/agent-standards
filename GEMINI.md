@@ -63,3 +63,5 @@ Before QA handoff, every change must pass in an isolated environment (without re
 - **Fail-Closed Pre-Validation:** ALWAYS validate every untrusted identifier, schema/DDL entry, and payload item upfront before opening database clients or mutating any target tables during restore/import jobs.
 
 - **Hashed Lockfiles & CI Security Gates:** ALWAYS pin production Python dependencies in a SHA-256 hashed lockfile (`requirements.lock`) installed with `--require-hashes --no-deps` in Docker, and enforce blocking `pip-audit` and `bandit` SAST jobs in CI.
+
+- **Hashed Lockfiles & CI Security Gates:** ALWAYS pin production Python dependencies in a SHA-256 hashed lockfile (`requirements.lock`) installed with `--require-hashes --no-deps` in Docker, and enforce blocking `pip-audit` and `bandit` SAST jobs in CI.
