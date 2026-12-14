@@ -61,3 +61,5 @@ Before QA handoff, every change must pass in an isolated environment (without re
 - **No `DEBUG` Auth/RBAC Bypass:** NEVER weaken or bypass authentication, permissions, RBAC, or tenant isolation based on `settings.DEBUG`; always enforce fail-closed auth checks unconditionally.
 
 - **Fail-Closed Pre-Validation:** ALWAYS validate every untrusted identifier, schema/DDL entry, and payload item upfront before opening database clients or mutating any target tables during restore/import jobs.
+
+- **Hashed Lockfiles & CI Security Gates:** ALWAYS pin production Python dependencies in a SHA-256 hashed lockfile (`requirements.lock`) installed with `--require-hashes --no-deps` in Docker, and enforce blocking `pip-audit` and `bandit` SAST jobs in CI.
