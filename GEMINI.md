@@ -51,3 +51,5 @@ Before QA handoff, every change must pass in an isolated environment (without re
 - **Post-Fix Pattern Check:** After fixing and verifying any systemic bug (security, RBAC, concurrency, API/UI parity, config/env, pagination/DoS, or data integrity — ignore one-off typos), inspect `~/.gemini/config/GEMINI.md` to see if that root-cause pattern is already prevented.
 - **Propose New Guardrail:** If the pattern is missing, end your fix summary with a **"Proposed Global Rule"** block containing a single, concise, generalizable `NEVER / ALWAYS` line ready to append to `~/agent-standards/GEMINI.md`.
 - **Confirmation Gate:** Never edit `GEMINI.md` silently; only append the new rule after the user replies "yes" / "add it", then remind the user to commit and push `~/agent-standards`.
+
+- **UI Double-Submit Protection:** ALWAYS attach a delegated `POST` form submit guard (disabling submit controls on valid submit, preserving `event.submitter` `name`/`value`, resetting on `pageshow` `event.persisted`, and re-enabling async triggers only in `finally` on failure) unless opted out with `data-allow-resubmit="true"`.
