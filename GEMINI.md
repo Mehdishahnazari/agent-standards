@@ -45,3 +45,9 @@ Before QA handoff, every change must pass in an isolated environment (without re
 - **Thin Views, Shared Services (API/UI Parity):** Keep `api/views.py` and `ui/views.py` thin; place all business logic, state transitions, audit logging, and authorization guards in `services/` and `policy.py` so API and UI never diverge.
 - **Explicit Settings Entrypoints:** Keep `config/settings/__init__.py` completely empty; set explicit `DJANGO_SETTINGS_MODULE` (`dev`, `prod`, or `test`) in `manage.py`, `wsgi.py`, `asgi.py`, `celery.py`, `pytest.ini`, CI, and Docker Compose files.
 - **New Feature Checklist:** Every new feature or bug fix must include negative/security regression tests in `apps/<domain>/tests/` and pass `ruff check .`, `makemigrations --check --dry-run`, `env -u DEBUG -u DJANGO_SETTINGS_MODULE python manage.py check --settings=config.settings.dev`, and isolated `pytest`.
+
+## 6. Bug-to-Rule Continuous Learning Loop
+
+- **Post-Fix Pattern Check:** After fixing and verifying any systemic bug (security, RBAC, concurrency, API/UI parity, config/env, pagination/DoS, or data integrity — ignore one-off typos), inspect `~/.gemini/config/GEMINI.md` to see if that root-cause pattern is already prevented.
+- **Propose New Guardrail:** If the pattern is missing, end your fix summary with a **"Proposed Global Rule"** block containing a single, concise, generalizable `NEVER / ALWAYS` line ready to append to `~/agent-standards/GEMINI.md`.
+- **Confirmation Gate:** Never edit `GEMINI.md` silently; only append the new rule after the user replies "yes" / "add it", then remind the user to commit and push `~/agent-standards`.
