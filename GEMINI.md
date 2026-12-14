@@ -59,3 +59,5 @@ Before QA handoff, every change must pass in an isolated environment (without re
 - **Offline-Ready Static Assets:** NEVER rely on runtime browser compilers or external CDNs (such as `cdn.tailwindcss.com`) in templates; pre-compile and commit/package static CSS/JS bundles served locally via Django staticfiles.
 
 - **No `DEBUG` Auth/RBAC Bypass:** NEVER weaken or bypass authentication, permissions, RBAC, or tenant isolation based on `settings.DEBUG`; always enforce fail-closed auth checks unconditionally.
+
+- **Fail-Closed Pre-Validation:** ALWAYS validate every untrusted identifier, schema/DDL entry, and payload item upfront before opening database clients or mutating any target tables during restore/import jobs.
