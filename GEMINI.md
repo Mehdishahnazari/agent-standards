@@ -4,6 +4,7 @@ Non-negotiable baseline rules for all Python/Django/DRF/Celery repositories. Wor
 
 ## 1. Security (OWASP ASVS Level 1 — Fail-Closed)
 
+- **Multi-Tenant RBAC:** Never use global profile roles for tenant authorization; enforce active tenant membership roles strictly and block lower roles from modifying/assigning higher roles.
 - **Explicit Auth & No IDOR:** Every DRF view/viewset must declare explicit `permission_classes` (`AllowAny` only on intentionally public endpoints such as login, token exchange, and health checks) and enforce tenant + object-level ownership checks.
 - **No `DEBUG` Auth Bypass:** Never gate authentication or permission checks on `settings.DEBUG`; always enforce `request.user.is_authenticated` and authorization regardless of `DEBUG`.
 - **No Default-Tenant Auto-Enrollment:** Never auto-assign unassigned users to a default tenant, organization, or role; fail closed with `403 Forbidden` or an empty queryset.
@@ -14,11 +15,13 @@ Non-negotiable baseline rules for all Python/Django/DRF/Celery repositories. Wor
 
 ## 2. Reliability & Performance (ISO/IEC 25010)
 
+- **Concurrency & Locking:** Wrap shared state transitions in `transaction.atomic()` + `select_for_update()`. Dispatch Celery tasks via `transaction.on_commit(...)`. Always use unique `owner_token` for distributed locks.
 - **Post-Commit Celery Dispatch:** Never call `.delay()` or `.apply_async()` directly when a task depends on DB records written in the same request/transaction. Wrap dispatch in `transaction.on_commit(lambda ...: task.delay(...))` with early-bound arguments, and handle broker errors cleanly without leaving stale locks or orphaned `PENDING` rows.
+- **Network, DB & I/O:** Always set explicit timeouts and `redirect=False` on HTTP/DB clients. Never call unbounded `.read()`/`.read_bytes()` on uploads, backups, or archives. Never use `shell=True`.
 - **True Pagination:** Never truncate list views or APIs with fixed slices like `qs[:100]`. Use Django `Paginator` (preserving active search/filter query parameters) and DRF pagination.
 - **Single-Query Aggregations:** Never execute multiple `.count()` queries against the same model/queryset in dashboards or summary endpoints; combine conditional counts into one `.aggregate(total=Count('id'), ...)` using `Count(..., filter=Q(...))`.
 - **Bounded Memory & Caching:** Never rebuild heavy archives, packages, or exports in RAM on every request; cache deterministic artifacts (with invalidation keys), serve pre-built files, or stream responses.
-- **Settings Isolation:** `settings/__init__.py` must respect `DJANGO_SETTINGS_MODULE` and test runners (`pytest` / `manage.py test`) and never crash into production settings when `DEBUG` is unset.
+- **Settings & Imports:** Never put dynamic `if DEBUG:` or star-imports (`from .prod import *`) in `config/settings/__init__.py`. Keep it empty and set explicit `DJANGO_SETTINGS_MODULE` (`dev`/`prod`/`test`) in every entrypoint so settings never crash into production when `DEBUG` is unset.
 
 ## 3. Testing Architecture (Test Pyramid)
 
@@ -27,6 +30,8 @@ Non-negotiable baseline rules for all Python/Django/DRF/Celery repositories. Wor
 - **E2E / Smoke:** Reserve multi-step end-to-end tests for critical user and system flows only.
 
 ## 4. Definition of Done (Clean as You Code)
+
+- **Clean-Env Verification:** Before finishing any task, always run `ruff check .`, isolated `pytest` (`env -u DEBUG -u DJANGO_SETTINGS_MODULE`), and `env -u DEBUG -u DJANGO_SETTINGS_MODULE python manage.py check --settings=config.settings.dev`.
 
 Before QA handoff, every change must pass in an isolated environment (without relying on `DEBUG=True` or a local `.env`):
 1. `ruff check .` (with `E`, `F`, `DJ`, and `S` rules enabled)
