@@ -55,3 +55,5 @@ Before QA handoff, every change must pass in an isolated environment (without re
 - **UI Double-Submit Protection:** ALWAYS attach a delegated `POST` form submit guard (disabling submit controls on valid submit, preserving `event.submitter` `name`/`value`, resetting on `pageshow` `event.persisted`, and re-enabling async triggers only in `finally` on failure) unless opted out with `data-allow-resubmit="true"`.
 
 - **UI Accessibility (Keyboard & Labels):** ALWAYS make custom interactive elements (`role="option"`, `menuitem`, etc.) keyboard-operable (`tabindex="0"`, `Enter`/`Space`/`Arrow`/`Escape` handlers, `aria-expanded`/`aria-selected`) and explicitly associate every form `<label for="...">` with its control's matching `id`.
+
+- **Offline-Ready Static Assets:** NEVER rely on runtime browser compilers or external CDNs (such as `cdn.tailwindcss.com`) in templates; pre-compile and commit/package static CSS/JS bundles served locally via Django staticfiles.
