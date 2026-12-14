@@ -57,3 +57,5 @@ Before QA handoff, every change must pass in an isolated environment (without re
 - **UI Accessibility (Keyboard & Labels):** ALWAYS make custom interactive elements (`role="option"`, `menuitem`, etc.) keyboard-operable (`tabindex="0"`, `Enter`/`Space`/`Arrow`/`Escape` handlers, `aria-expanded`/`aria-selected`) and explicitly associate every form `<label for="...">` with its control's matching `id`.
 
 - **Offline-Ready Static Assets:** NEVER rely on runtime browser compilers or external CDNs (such as `cdn.tailwindcss.com`) in templates; pre-compile and commit/package static CSS/JS bundles served locally via Django staticfiles.
+
+- **No `DEBUG` Auth/RBAC Bypass:** NEVER weaken or bypass authentication, permissions, RBAC, or tenant isolation based on `settings.DEBUG`; always enforce fail-closed auth checks unconditionally.
