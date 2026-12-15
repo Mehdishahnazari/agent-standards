@@ -69,3 +69,5 @@ Before QA handoff, every change must pass in an isolated environment (without re
 - **Celery Soft Timeouts & Atomic Token Consumption:** ALWAYS catch Celery `SoftTimeLimitExceeded` (`BaseException`) alongside `Exception` in tasks so locks, statuses, and temp artifacts clean up reliably, and ALWAYS consume single-use tokens atomically via `cache.add(...)` before validation.
 
 - **Fail-Closed Artifact Deletion & Masked Error Propagation:** ALWAYS complete external storage deletion before removing DB records or logging `SUCCESS` audit events, and ALWAYS mask credentials/tokens and drop raw exception chains (`raise ... from None`) before returning errors to API/UI responses, Celery backends, or control-plane callbacks.
+
+- **Production Cache, Referrer & Renderer Hardening:** ALWAYS require a shared Redis `CACHES` backend (no `LocMemCache` fallback), set `SECURE_REFERRER_POLICY = 'same-origin'`, and exclude `BrowsableAPIRenderer` whenever `DEBUG` is `False`.
