@@ -65,3 +65,5 @@ Before QA handoff, every change must pass in an isolated environment (without re
 - **Hashed Lockfiles & CI Security Gates:** ALWAYS pin production Python dependencies in a SHA-256 hashed lockfile (`requirements.lock`) installed with `--require-hashes --no-deps` in Docker, and enforce blocking `pip-audit` and `bandit` SAST jobs in CI.
 
 - **Fail-Closed Production Settings:** NEVER allow `DEBUG=True` or gate production `SECRET_KEY`, `ALLOWED_HOSTS`, database, or TLS/cookie security guards on `DEBUG` inside `config/settings/prod.py`; fail fast with `ImproperlyConfigured`.
+
+- **Celery Soft Timeouts & Atomic Token Consumption:** ALWAYS catch Celery `SoftTimeLimitExceeded` (`BaseException`) alongside `Exception` in tasks so locks, statuses, and temp artifacts clean up reliably, and ALWAYS consume single-use tokens atomically via `cache.add(...)` before validation.
