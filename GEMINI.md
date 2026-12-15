@@ -67,3 +67,5 @@ Before QA handoff, every change must pass in an isolated environment (without re
 - **Fail-Closed Production Settings:** NEVER allow `DEBUG=True` or gate production `SECRET_KEY`, `ALLOWED_HOSTS`, database, or TLS/cookie security guards on `DEBUG` inside `config/settings/prod.py`; fail fast with `ImproperlyConfigured`.
 
 - **Celery Soft Timeouts & Atomic Token Consumption:** ALWAYS catch Celery `SoftTimeLimitExceeded` (`BaseException`) alongside `Exception` in tasks so locks, statuses, and temp artifacts clean up reliably, and ALWAYS consume single-use tokens atomically via `cache.add(...)` before validation.
+
+- **Fail-Closed Artifact Deletion & Masked Error Propagation:** ALWAYS complete external storage deletion before removing DB records or logging `SUCCESS` audit events, and ALWAYS mask credentials/tokens and drop raw exception chains (`raise ... from None`) before returning errors to API/UI responses, Celery backends, or control-plane callbacks.
