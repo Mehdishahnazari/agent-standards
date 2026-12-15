@@ -74,3 +74,5 @@ Before QA handoff, every change must pass in an isolated environment (without re
 
 - **Atomic Rate-Limit / Lockout Counters:** NEVER use non-atomic `cache.get` + `cache.set` for login lockout or rate-limit counters; ALWAYS use `cache.add(key, 1, timeout=...)` followed by `cache.incr(key)` (handling `ValueError` if the key expires in between).
 - **Strict Input Parsing & No Auto-Enrollment:** ALWAYS guard `int()`/`float()`/`uuid.UUID()` conversions and FK lookups with `try/except (ValueError, TypeError, ValidationError)` to return `400`/`404` instead of `500`, NEVER auto-enroll non-members into a tenant/business when granting permissions (fail closed), and ALWAYS read `settings.DEBUG` from `django.conf.settings` (never `request.DEBUG`) in exception handlers.
+
+- **Celery `transaction.on_commit` & Post-Dispatch Audit:** ALWAYS dispatch `.delay()` / `.apply_async()` calls inside `transaction.on_commit(...)` with early-bound arguments (`lambda id=str(obj.id): ...`) to prevent `DoesNotExist` races, and ALWAYS record `SUCCESS` audit logs only after confirming post-commit broker dispatch succeeded (logging `FAILURE` on broker errors).
