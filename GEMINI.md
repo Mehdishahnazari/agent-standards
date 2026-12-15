@@ -71,3 +71,6 @@ Before QA handoff, every change must pass in an isolated environment (without re
 - **Fail-Closed Artifact Deletion & Masked Error Propagation:** ALWAYS complete external storage deletion before removing DB records or logging `SUCCESS` audit events, and ALWAYS mask credentials/tokens and drop raw exception chains (`raise ... from None`) before returning errors to API/UI responses, Celery backends, or control-plane callbacks.
 
 - **Production Cache, Referrer & Renderer Hardening:** ALWAYS require a shared Redis `CACHES` backend (no `LocMemCache` fallback), set `SECURE_REFERRER_POLICY = 'same-origin'`, and exclude `BrowsableAPIRenderer` whenever `DEBUG` is `False`.
+
+- **Atomic Rate-Limit / Lockout Counters:** NEVER use non-atomic `cache.get` + `cache.set` for login lockout or rate-limit counters; ALWAYS use `cache.add(key, 1, timeout=...)` followed by `cache.incr(key)` (handling `ValueError` if the key expires in between).
+- **Strict Input Parsing & No Auto-Enrollment:** ALWAYS guard `int()`/`float()`/`uuid.UUID()` conversions and FK lookups with `try/except (ValueError, TypeError, ValidationError)` to return `400`/`404` instead of `500`, NEVER auto-enroll non-members into a tenant/business when granting permissions (fail closed), and ALWAYS read `settings.DEBUG` from `django.conf.settings` (never `request.DEBUG`) in exception handlers.
