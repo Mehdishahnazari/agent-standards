@@ -82,3 +82,5 @@ Before QA handoff, every change must pass in an isolated environment (without re
 - **Redis Cache Namespace Isolation:** ALWAYS set an explicit `KEY_PREFIX` (e.g., `env('CACHE_KEY_PREFIX', default='...')`) on `CACHES['default']` in production so cache keys and distributed locks never collide with Celery broker keys when sharing a Redis instance/DB.
 
 - **Sanitized Exception Traceback Logging:** NEVER call `logger.exception(...)` or pass raw `exc_info=True` when exceptions may contain connection URIs or credentials; format the traceback explicitly and pass both message and traceback through `mask_credentials(...)` with `logger.error(...)`.
+
+- **Stale Job Reapers & Temp Directory Cleanup:** ALWAYS schedule a periodic reaper for long-running `RUNNING` background jobs exceeding `CELERY_TASK_TIME_LIMIT` plus grace (transitioning to `FAILED`, clearing lock flags, and releasing owned locks), and ALWAYS delete temporary chunk directories under lock checks both when upload sessions transition to `EXPIRED` and in periodic cleanup tasks.
