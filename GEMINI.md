@@ -78,3 +78,5 @@ Before QA handoff, every change must pass in an isolated environment (without re
 - **Celery `transaction.on_commit` & Post-Dispatch Audit:** ALWAYS dispatch `.delay()` / `.apply_async()` calls inside `transaction.on_commit(...)` with early-bound arguments (`lambda id=str(obj.id): ...`) to prevent `DoesNotExist` races, and ALWAYS record `SUCCESS` audit logs only after confirming post-commit broker dispatch succeeded (logging `FAILURE` on broker errors).
 
 - **Explicit Env Reads Before Prod Validation:** NEVER validate required production secrets or service URLs (e.g., `CELERY_BROKER_URL`, `CELERY_RESULT_BACKEND`, `REDIS_URL`) against variables inherited from `base.py` defaults; ALWAYS re-read them explicitly with `env('VAR', default='').strip()` in `prod.py` before checking and raising `ImproperlyConfigured`.
+
+- **Redis Cache Namespace Isolation:** ALWAYS set an explicit `KEY_PREFIX` (e.g., `env('CACHE_KEY_PREFIX', default='...')`) on `CACHES['default']` in production so cache keys and distributed locks never collide with Celery broker keys when sharing a Redis instance/DB.
