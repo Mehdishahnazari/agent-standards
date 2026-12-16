@@ -80,3 +80,5 @@ Before QA handoff, every change must pass in an isolated environment (without re
 - **Explicit Env Reads Before Prod Validation:** NEVER validate required production secrets or service URLs (e.g., `CELERY_BROKER_URL`, `CELERY_RESULT_BACKEND`, `REDIS_URL`) against variables inherited from `base.py` defaults; ALWAYS re-read them explicitly with `env('VAR', default='').strip()` in `prod.py` before checking and raising `ImproperlyConfigured`.
 
 - **Redis Cache Namespace Isolation:** ALWAYS set an explicit `KEY_PREFIX` (e.g., `env('CACHE_KEY_PREFIX', default='...')`) on `CACHES['default']` in production so cache keys and distributed locks never collide with Celery broker keys when sharing a Redis instance/DB.
+
+- **Sanitized Exception Traceback Logging:** NEVER call `logger.exception(...)` or pass raw `exc_info=True` when exceptions may contain connection URIs or credentials; format the traceback explicitly and pass both message and traceback through `mask_credentials(...)` with `logger.error(...)`.
